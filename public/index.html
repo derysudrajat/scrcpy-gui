@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>scrcpy Dashboard</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-icon">📱</span>
+        <h1>scrcpy <span class="accent-text">Control Center</span></h1>
+      </div>
+      <div class="header-status">
+        <div id="host-ips" class="ip-badges">
+          <!-- Populated by JS -->
+        </div>
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span id="refresh-status">Active</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-workspace">
+      
+      <!-- Left Panel: Configuration & Actions -->
+      <section class="control-panel">
+        
+        <!-- Wireless Connect Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Connect Wireless Device</h3>
+            <span class="card-icon">⚡</span>
+          </div>
+          <form id="connect-form" class="card-body">
+            <div class="input-group">
+              <label for="ip-input">Device IP Address</label>
+              <input type="text" id="ip-input" placeholder="e.g., 192.168.1.15" required>
+            </div>
+            <div class="input-group">
+              <label for="port-input">Port</label>
+              <input type="number" id="port-input" value="5555" placeholder="5555" required>
+            </div>
+            <button type="submit" id="btn-connect" class="btn btn-primary">Connect Device</button>
+          </form>
+        </div>
+
+        <!-- Scrcpy Configuration Settings -->
+        <div class="glass-card mt-4">
+          <div class="card-header">
+            <h3>scrcpy Options</h3>
+            <span class="card-icon">⚙️</span>
+          </div>
+          <div class="card-body">
+            <!-- Resolution (Max Size) -->
+            <div class="input-group-row">
+              <label for="cfg-max-size">Max Size (Res)</label>
+              <select id="cfg-max-size">
+                <option value="auto" selected>Auto (Native)</option>
+                <option value="1920">1920px (1080p)</option>
+                <option value="1280">1280px (720p)</option>
+                <option value="1024">1024px</option>
+                <option value="800">800px (Fast)</option>
+              </select>
+            </div>
+
+            <!-- Bitrate -->
+            <div class="input-group-row">
+              <label for="cfg-bitrate">Video Bitrate</label>
+              <select id="cfg-bitrate">
+                <option value="auto" selected>Auto (8 Mbps)</option>
+                <option value="16M">16 Mbps (High Quality)</option>
+                <option value="8M">8 Mbps</option>
+                <option value="4M">4 Mbps</option>
+                <option value="2M">2 Mbps (Lower Latency)</option>
+              </select>
+            </div>
+
+            <!-- Frame Rate -->
+            <div class="input-group-row">
+              <label for="cfg-fps">Max Framerate</label>
+              <select id="cfg-fps">
+                <option value="auto" selected>Auto (Device FPS)</option>
+                <option value="60">60 FPS</option>
+                <option value="30">30 FPS</option>
+                <option value="15">15 FPS</option>
+              </select>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Toggle switches -->
+            <div class="toggles-grid">
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-no-audio">
+                <span class="slider"></span>
+                <span class="toggle-label">Mute Audio</span>
+              </label>
+
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-stay-awake" checked>
+                <span class="slider"></span>
+                <span class="toggle-label">Stay Awake</span>
+              </label>
+
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-show-touches">
+                <span class="slider"></span>
+                <span class="toggle-label">Show Touches</span>
+              </label>
+
+              <label class="toggle-switch">
+                <input type="checkbox" id="cfg-turn-off">
+                <span class="slider"></span>
+                <span class="toggle-label">Turn Off Screen</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Panel: Device List -->
+      <section class="device-panel">
+        
+        <!-- Connected Devices Section -->
+        <div class="glass-card h-full">
+          <div class="card-header space-between">
+            <div class="flex-align">
+              <h3>Connected Devices</h3>
+              <span id="device-count" class="badge badge-indigo">0</span>
+            </div>
+            <div class="header-actions">
+              <button id="btn-refresh" class="btn-icon" title="Refresh device list">🔄</button>
+            </div>
+          </div>
+          <div class="card-body scroll-y device-list-container">
+            
+            <!-- Filters & Views -->
+            <div class="device-filters">
+              <button class="filter-chip active" data-filter="all">All</button>
+              <button class="filter-chip" data-filter="usb">USB</button>
+              <button class="filter-chip" data-filter="wireless">Wireless</button>
+            </div>
+
+            <!-- List -->
+            <div id="device-list" class="device-list">
+              <!-- Populated by JS -->
+              <div class="no-devices">
+                <div class="empty-icon">🔌</div>
+                <p>No connected devices found.</p>
+                <p class="subtext">Connect a device via USB or enter an IP address to get started.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Log Panel -->
+    <footer class="app-terminal">
+      <div class="terminal-header">
+        <span class="term-dot"></span>
+        <span class="term-dot"></span>
+        <span class="term-dot"></span>
+        <span class="terminal-title">Activity Feed</span>
+        <button id="btn-clear-logs" class="btn-clear">Clear</button>
+      </div>
+      <div id="terminal-logs" class="terminal-body">
+        <div class="log-line system">scrcpy Dashboard initialized. Ready.</div>
+      </div>
+    </footer>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="toast-container"></div>
+
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
