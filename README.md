@@ -4,6 +4,10 @@ A lightweight, zero-dependency local desktop GUI for managing Android devices an
 
 Supports **both macOS and Windows** natively.
 
+## Screenshoot
+
+<img width="1124" height="883" alt="image" src="https://github.com/user-attachments/assets/916916c5-a8f2-491c-afc4-3977bc31b510" />
+
 ---
 
 ## Key Features
@@ -27,6 +31,7 @@ Before using this application, ensure you have the following prerequisites insta
 | **Google Chrome** | Installed in `/Applications/Google Chrome.app` (optional, falls back to default browser) | Standard install path (optional, falls back to default browser) |
 
 ---
+
 
 ## How to Run
 
